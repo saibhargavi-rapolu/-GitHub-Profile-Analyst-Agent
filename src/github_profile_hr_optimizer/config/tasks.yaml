@@ -1,0 +1,25 @@
+---
+analyze_github_profile:
+  description: 'Conduct a comprehensive analysis of the GitHub profile at {github_url}.
+    Examine the profile overview, repository structure, code quality, documentation
+    practices, contribution patterns, and overall professional presentation. Focus
+    on elements that HR and hiring managers value: consistency, project diversity,
+    collaboration evidence, and technical skills demonstration.'
+  expected_output: A detailed analysis report covering profile completeness, repository
+    quality, documentation standards, contribution patterns, and technical skills
+    demonstration with specific observations about strengths and weaknesses from an
+    HR perspective.
+  agent: github_profile_analyst
+create_hr_positioning_recommendations:
+  description: Based on the GitHub profile analysis, create specific, actionable recommendations
+    to position the profile as reliable and responsible for HR and hiring managers.
+    Focus on practical improvements for profile presentation, repository organization,
+    documentation enhancement, and professional branding that will appeal to non-technical
+    stakeholders.
+  expected_output: A comprehensive improvement plan with prioritized action items
+    including profile bio optimization, repository curation suggestions, documentation
+    improvements, contribution strategy recommendations, and professional presentation
+    enhancements specifically designed to appeal to HR professionals and hiring managers.
+  agent: hr_positioning_strategist
+  context:
+  - analyze_github_profile
