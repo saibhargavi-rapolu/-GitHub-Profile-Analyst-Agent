@@ -1,54 +1,246 @@
-# GithubProfileHrOptimizer Crew
+# GitHub Profile Analyst Agent
 
-Welcome to the GithubProfileHrOptimizer Crew project, powered by [crewAI](https://crewai.com). This template is designed to help you set up a multi-agent AI system with ease, leveraging the powerful and flexible framework provided by crewAI. Our goal is to enable your agents to collaborate effectively on complex tasks, maximizing their collective intelligence and capabilities.
+> A multi-agent AI system built with **CrewAI** and **Google Gemini** that analyzes GitHub profiles and delivers HR-ready positioning strategies to help developers stand out to recruiters and hiring managers.
+
+---
+
+## Overview
+
+This project implements a two-agent CrewAI crew that:
+
+1. **Scrapes and analyzes** a target GitHub profile — evaluating code quality, documentation, project diversity, contribution patterns, and overall professional presentation from an HR lens.
+2. **Generates a prioritized improvement plan** — actionable recommendations tailored to how non-technical HR professionals and technical hiring managers evaluate candidates.
+
+The crew runs sequentially: the **GitHub Profile Analyst** feeds its findings directly into the **HR Positioning Strategist**, producing a comprehensive, recruiter-ready report.
+
+---
+
+## Architecture
+
+```
+src/github_profile_hr_optimizer/
+├── config/
+│   ├── agents.yaml          # Agent roles, goals, and backstories
+│   └── tasks.yaml           # Task descriptions and expected outputs
+├── tools/
+│   └── custom_tool.py       # Extensible custom tool scaffold
+├── crew.py                  # Crew assembly — agents, tasks, LLM wiring
+├── main.py                  # Entry point with run / train / replay / test commands
+└── __init__.py
+knowledge/
+└── user_preference.txt      # Persistent user context injected into the crew
+```
+
+### Agents
+
+| Agent | Role | Tools |
+|---|---|---|
+| `github_profile_analyst` | Technical recruiter persona — reviews profile, repos, docs, and contribution graph | `ScrapeWebsiteTool` |
+| `hr_positioning_strategist` | Career strategist — translates technical signals into recruiter-friendly recommendations | `ScrapeWebsiteTool` |
+
+Both agents are powered by **`gemini/gemini-2.5-flash`** via the `crewai.LLM` wrapper and the Google GenAI integration.
+
+---
+
+## Prerequisites
+
+- **Python** `>=3.10, <3.14`
+- **[uv](https://docs.astral.sh/uv/)** — fast Python package manager
+- **[CrewAI CLI](https://docs.crewai.com)** — project scaffolding and execution
+- A **Google Gemini API key** (free tier available at [aistudio.google.com](https://aistudio.google.com))
+
+---
 
 ## Installation
 
-Ensure you have Python >=3.10 <3.14 installed on your system. This project uses [UV](https://docs.astral.sh/uv/) for dependency management and package handling, offering a seamless setup and execution experience.
-
-First, if you haven't already, install uv:
+### 1. Install `uv`
 
 ```bash
 pip install uv
 ```
 
-Next, navigate to your project directory and install the dependencies:
+### 2. Install the CrewAI CLI
 
-(Optional) Lock the dependencies and install them by using the CLI command:
 ```bash
+uv tool install crewai-cli
+```
+
+### 3. Add the CLI to your PATH (Windows PowerShell)
+
+```powershell
+$env:PATH = "C:\Users\<your-username>\.local\bin;$env:PATH"
+```
+
+> On macOS/Linux, add `~/.local/bin` to your shell profile (`.bashrc`, `.zshrc`, etc.).
+
+### 4. Verify the installation
+
+```bash
+crewai --version
+```
+
+### 5. Clone the repo and install dependencies
+
+```bash
+git clone https://github.com/<your-username>/github-profile-analyst-agent.git
+cd github-profile-analyst-agent
+
 crewai install
 ```
-### Customizing
 
-**Add your `OPENAI_API_KEY` into the `.env` file**
+### 6. Add Google Gemini support
 
-- Modify `src/github_profile_hr_optimizer/config/agents.yaml` to define your agents
-- Modify `src/github_profile_hr_optimizer/config/tasks.yaml` to define your tasks
-- Modify `src/github_profile_hr_optimizer/crew.py` to add your own logic, tools and specific args
-- Modify `src/github_profile_hr_optimizer/main.py` to add custom inputs for your agents and tasks
+```bash
+uv add "crewai[google-genai]"
+```
+
+---
+
+## Configuration
+
+### Environment Variables
+
+Create a `.env` file in the project root (or inside `.venv/` as scaffolded):
+
+```env
+GEMINI_API_KEY=your_google_gemini_api_key_here
+```
+
+> The `github_profile_analyst` agent explicitly reads `GEMINI_API_KEY` via `os.getenv`. The `hr_positioning_strategist` inherits it from the environment automatically through the LiteLLM backend.
+
+### Set the Target GitHub Profile
+
+Edit `src/github_profile_hr_optimizer/main.py` and update the `inputs` dictionary:
+
+```python
+def run():
+    inputs = {
+        'github_url': 'https://github.com/<target-username>'
+    }
+    GithubProfileHrOptimizerCrew().crew().kickoff(inputs=inputs)
+```
+
+---
 
 ## Running the Project
 
-To kickstart your crew of AI agents and begin task execution, run this from the root folder of your project:
-
 ```bash
-$ crewai run
+# Standard run
+crewai run
+
+# Alternate run via uv (recommended to ensure the correct virtual env)
+uv run crewai run
 ```
 
-This command initializes the github_profile_hr_optimizer Crew, assembling the agents and assigning them tasks as defined in your configuration.
+The crew will scrape the target profile, run both agents sequentially, and print the analysis + recommendations to the console.
 
-This example, unmodified, will run the create a `report.md` file with the output of a research on LLMs in the root folder.
+---
 
-## Understanding Your Crew
+## CLI Reference
 
-The github_profile_hr_optimizer Crew is composed of multiple AI agents, each with unique roles, goals, and tools. These agents collaborate on a series of tasks, defined in `config/tasks.yaml`, leveraging their collective skills to achieve complex objectives. The `config/agents.yaml` file outlines the capabilities and configurations of each agent in your crew.
+```bash
+# Run the crew
+crewai run
 
-## Support
+# Train the crew over N iterations
+crewai train -n 5 -f training.json
 
-For support, questions, or feedback regarding the GithubProfileHrOptimizer Crew or crewAI.
-- Visit our [documentation](https://docs.crewai.com)
-- Reach out to us through our [GitHub repository](https://github.com/joaomdmoura/crewai)
-- [Join our Discord](https://discord.com/invite/X4JWnZnxPb)
-- [Chat with our docs](https://chatg.pt/DWjSBZn)
+# Replay from a specific task ID
+crewai replay -t <task_id>
 
-Let's create wonders together with the power and simplicity of crewAI.
+# Test the crew
+crewai test -n 3 -m gemini/gemini-2.5-flash
+
+# View last task outputs
+crewai log-tasks-outputs
+
+# Reset agent memory
+crewai reset-memories -a       # All memory
+crewai reset-memories -s       # Short-term only
+crewai reset-memories -l       # Long-term only
+```
+
+---
+
+## Customization
+
+| File | What to modify |
+|---|---|
+| `config/agents.yaml` | Agent roles, goals, backstories |
+| `config/tasks.yaml` | Task descriptions, expected output format |
+| `crew.py` | LLM model, tools, process type (sequential / hierarchical) |
+| `main.py` | Input values, custom entry points |
+| `tools/custom_tool.py` | Add your own tools (GitHub API, LinkedIn scraper, etc.) |
+| `knowledge/user_preference.txt` | Persistent user context passed to the crew |
+
+### Switching Models
+
+To use a different Gemini variant or another provider, update `crew.py`:
+
+```python
+llm=LLM(
+    model="gemini/gemini-2.0-flash",   # or "openai/gpt-4o", "anthropic/claude-3-5-sonnet" etc.
+    api_key=os.getenv("GEMINI_API_KEY")
+)
+```
+
+CrewAI uses LiteLLM under the hood, so any LiteLLM-supported provider works with the same pattern.
+
+---
+
+## Dependencies
+
+| Package | Version | Purpose |
+|---|---|---|
+| `crewai` | `1.14.4` | Core multi-agent framework |
+| `crewai[google-genai]` | — | Google Gemini API integration |
+| `crewai[tools]` | — | `ScrapeWebsiteTool` and other built-in tools |
+| `crewai[litellm]` | — | Unified LLM provider routing |
+| `litellm` | `<=1.82.6` | Pinned for compatibility |
+
+> Dependency resolution and locking are managed by `uv`. Do not edit `uv.lock` manually.
+
+---
+
+## Troubleshooting
+
+**`crewai` not found after install**
+Add the uv tools bin directory to your PATH and restart the terminal.
+
+```powershell
+# Windows PowerShell
+$env:PATH = "C:\Users\<username>\.local\bin;$env:PATH"
+```
+
+**`GEMINI_API_KEY` not set error**
+Ensure the `.env` file exists at the project root and contains a valid key. The `.venv/.env` file is also loaded automatically by the CrewAI scaffold.
+
+**Rate limit or quota errors from Gemini**
+The free tier of Gemini API has per-minute request limits. Add delays between runs or upgrade to a paid tier if hitting limits consistently.
+
+**Scraping blocked by GitHub**
+GitHub rate-limits unauthenticated scrapers. For reliable access, consider adding a `GithubSearchTool` from `crewai_tools` with a personal access token.
+
+---
+
+## Roadmap
+
+- [ ] Accept GitHub URL as a CLI argument at runtime
+- [ ] Export analysis report to a Markdown or PDF file
+- [ ] Add GitHub API tool for authenticated, structured data access
+- [ ] Support batch analysis of multiple profiles
+- [ ] Add a web UI (Streamlit or Gradio) for non-technical users
+
+---
+
+## License
+
+This project is licensed under the MIT License. See `LICENSE` for details.
+
+---
+
+## Acknowledgements
+
+- [CrewAI](https://crewai.com) — multi-agent orchestration framework
+- [Google Gemini](https://aistudio.google.com) — LLM powering both agents
+- [Astral uv](https://docs.astral.sh/uv/) — fast, reliable Python package management
