@@ -15,20 +15,77 @@ The crew runs sequentially: the **GitHub Profile Analyst** feeds its findings di
 
 ---
 
-## Architecture
+## Architecture Flow Diagram
 
+```mermaid
+flowchart TD
+
+    A[User Inputs GitHub Profile URL]
+
+    B[CrewAI Orchestrator]
+
+    C[GitHub Profile Analyst Agent]
+    D[ScrapeWebsiteTool]
+    E[GitHub Profile Analysis]
+
+    F[HR Positioning Strategist Agent]
+    G[Recruiter Optimization Strategy]
+
+    H[Final HR-Ready Report]
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
 ```
-src/github_profile_hr_optimizer/
-├── config/
-│   ├── agents.yaml          # Agent roles, goals, and backstories
-│   └── tasks.yaml           # Task descriptions and expected outputs
-├── tools/
-│   └── custom_tool.py       # Extensible custom tool scaffold
-├── crew.py                  # Crew assembly — agents, tasks, LLM wiring
-├── main.py                  # Entry point with run / train / replay / test commands
-└── __init__.py
-knowledge/
-└── user_preference.txt      # Persistent user context injected into the crew
+
+## Workflow
+
+```mermaid
+flowchart LR
+
+    A[GitHub Profile URL]
+    --> B[Profile Analysis]
+
+    B --> C[Repository Review]
+
+    C --> D[Skills Assessment]
+
+    D --> E[HR Positioning Strategy]
+
+    E --> F[Improvement Recommendations]
+
+    F --> G[Final Report]
+```
+
+## Technology Architecture
+
+```mermaid
+graph TD
+
+    A[GitHub Profile]
+
+    B[ScrapeWebsiteTool]
+
+    C[GitHub Profile Analyst Agent]
+
+    D[Google Gemini 2.5 Flash]
+
+    E[HR Positioning Strategist Agent]
+
+    F[CrewAI Sequential Process]
+
+    G[Final HR Report]
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
 ```
 
 ### Agents
