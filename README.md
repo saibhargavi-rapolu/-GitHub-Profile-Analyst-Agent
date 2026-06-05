@@ -1,4 +1,4 @@
-# GitHub Profile Analyst Agent
+# RepoPersona Agent
 
 > A multi-agent AI system built with **CrewAI** and **Google Gemini** that analyzes GitHub profiles and delivers HR-ready positioning strategies to help developers stand out to recruiters and hiring managers.
 
